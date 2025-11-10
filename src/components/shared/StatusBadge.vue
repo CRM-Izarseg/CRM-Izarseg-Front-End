@@ -7,7 +7,7 @@ interface Props {
   variant?: 'success' | 'warning' | 'danger' | 'info'
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   variant: 'info'
 })
 

@@ -10,7 +10,7 @@ interface Props {
   actionHref?: string
 }
 
-const props = defineProps<Props>()
+defineProps<Props>()
 </script>
 
 <template>
