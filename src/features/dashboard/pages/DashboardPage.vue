@@ -6,14 +6,34 @@ import { mockDashboardKPI, mockRenewals } from '@/lib/mocks'
 import { ArrowPathIcon, ExclamationTriangleIcon, ChatBubbleLeftRightIcon, DocumentTextIcon, ArrowTrendingUpIcon } from '@heroicons/vue/24/outline'
 import PageHeader from '@/components/domain/PageHeader.vue'
 import KpiCard from '@/components/domain/KpiCard.vue'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { toast } from 'vue-sonner'
+import { VisXYContainer, VisLine, VisAxis, VisArea, VisGroupedBar } from '@unovis/vue'
 
 const kpis = mockDashboardKPI
 const urgentRenewals = mockRenewals.filter(r => ['7d', '1d', 'expired'].includes(r.status)).slice(0, 5)
+
+// Dados do gráfico de evolução de renovações
+const renewalsChartData = [
+  { month: 'Jan', renovacoes: 45, meta: 50 },
+  { month: 'Fev', renovacoes: 52, meta: 50 },
+  { month: 'Mar', renovacoes: 48, meta: 50 },
+  { month: 'Abr', renovacoes: 61, meta: 55 },
+  { month: 'Mai', renovacoes: 55, meta: 55 },
+  { month: 'Jun', renovacoes: 67, meta: 60 },
+]
+
+// Dados do gráfico de carteira por seguradora
+const portfolioChartData = [
+  { seguradora: 'Bradesco', apolices: 145 },
+  { seguradora: 'Porto Seguro', apolices: 98 },
+  { seguradora: 'SulAmérica', apolices: 87 },
+  { seguradora: 'Allianz', apolices: 76 },
+  { seguradora: 'Tokio Marine', apolices: 54 },
+]
 
 function handleRenewalClick(renewal: typeof urgentRenewals[0]) {
   toast.info(`Abrindo renovação de ${renewal.clientName}...`)
@@ -71,6 +91,72 @@ function handleAlertClick(type: string) {
         trend-value="Crítico"
         description="Cobrança necessária"
       />
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Evolução de Renovações -->
+      <Card>
+        <CardHeader>
+          <CardTitle>Evolução de Renovações</CardTitle>
+          <CardDescription>Acompanhe o desempenho mensal vs meta</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <VisXYContainer :data="renewalsChartData" :height="300">
+            <VisArea
+              :x="(d: any) => d.month"
+              :y="(d: any) => d.renovacoes"
+              color="var(--vis-primary-color)"
+              :opacity="0.2"
+            />
+            <VisLine
+              :x="(d: any) => d.month"
+              :y="(d: any) => d.renovacoes"
+              color="var(--vis-primary-color)"
+              :lineWidth="2"
+            />
+            <VisLine
+              :x="(d: any) => d.month"
+              :y="(d: any) => d.meta"
+              color="hsl(var(--muted-foreground))"
+              :lineWidth="2"
+              :lineDashArray="[4, 4]"
+            />
+            <VisAxis type="x" :tickFormat="(d: any) => d" />
+            <VisAxis type="y" :tickFormat="(d: number) => d.toString()" />
+          </VisXYContainer>
+          <div class="flex items-center justify-center gap-6 mt-4">
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 rounded-full" style="background: var(--vis-primary-color)"></div>
+              <span class="text-sm text-muted-foreground">Renovações</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-0.5 bg-muted-foreground" style="width: 16px; border-top: 2px dashed hsl(var(--muted-foreground))"></div>
+              <span class="text-sm text-muted-foreground">Meta</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <!-- Carteira por Seguradora -->
+      <Card>
+        <CardHeader>
+          <CardTitle>Carteira por Seguradora</CardTitle>
+          <CardDescription>Distribuição de apólices ativas</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <VisXYContainer :data="portfolioChartData" :height="300">
+            <VisGroupedBar
+              :x="(d: any) => d.seguradora"
+              :y="(d: any) => d.apolices"
+              :color="() => 'var(--vis-primary-color)'"
+              :roundedCorners="4"
+            />
+            <VisAxis type="x" :tickFormat="(d: any) => d" />
+            <VisAxis type="y" :tickFormat="(d: number) => d.toString()" />
+          </VisXYContainer>
+        </CardContent>
+      </Card>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">

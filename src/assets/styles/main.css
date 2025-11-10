@@ -44,6 +44,13 @@
   --color-border: hsl(214 32% 91%);
   --color-input: hsl(214 32% 91%);
   --color-ring: hsl(246 55% 55%);
+
+  /* Charts colors */
+  --vis-tooltip-background-color: hsl(0 0% 100%);
+  --vis-tooltip-border-color: hsl(214 32% 91%);
+  --vis-primary-color: hsl(246 55% 55%);
+  --vis-secondary-color: hsl(210 40% 98%);
+  --vis-text-color: hsl(233 11% 22%);
 }
 
 @layer base {
@@ -196,6 +203,13 @@
       --color-border: hsl(240 4% 36%);
       --color-input: hsl(240 4% 36%);
       --color-ring: hsl(246 100% 69%);
+
+      /* Charts colors - dark mode */
+      --vis-tooltip-background-color: hsl(240 10% 10%);
+      --vis-tooltip-border-color: hsl(240 4% 36%);
+      --vis-primary-color: hsl(246 100% 69%);
+      --vis-secondary-color: hsl(240 4% 16%);
+      --vis-text-color: hsl(252 5% 89%);
     }
   }
 

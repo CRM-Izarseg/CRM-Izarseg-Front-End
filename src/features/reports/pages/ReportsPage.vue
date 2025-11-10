@@ -2,6 +2,7 @@
   @author professional.andrefranceschini@proton.me
 -->
 <script setup lang="ts">
+import { ref } from 'vue'
 import {
   ChartBarIcon,
   ChartPieIcon,
@@ -14,6 +15,8 @@ import PageHeader from '@/components/domain/PageHeader.vue'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { toast } from 'vue-sonner'
+
+const generatingReport = ref<string | null>(null)
 
 const reportTypes = [
   {
@@ -60,8 +63,15 @@ const reportTypes = [
   },
 ]
 
-function handleGenerateReport(reportTitle: string) {
-  toast.success(`Gerando relatório: ${reportTitle}...`)
+async function handleGenerateReport(reportId: string, reportTitle: string) {
+  generatingReport.value = reportId
+  toast.info(`Gerando relatório: ${reportTitle}...`)
+
+  // Simula geração do relatório
+  await new Promise(resolve => setTimeout(resolve, 2000))
+
+  toast.success(`Relatório "${reportTitle}" gerado com sucesso!`)
+  generatingReport.value = null
 }
 </script>
 
@@ -96,9 +106,10 @@ function handleGenerateReport(reportTitle: string) {
           <div class="mt-6 pt-4 border-t border-border">
             <Button
               class="w-full"
-              @click="handleGenerateReport(report.title)"
+              :disabled="generatingReport === report.id"
+              @click="handleGenerateReport(report.id, report.title)"
             >
-              Gerar Relatório
+              {{ generatingReport === report.id ? 'Gerando...' : 'Gerar Relatório' }}
             </Button>
           </div>
         </CardContent>
