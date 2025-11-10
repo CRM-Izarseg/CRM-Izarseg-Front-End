@@ -2,7 +2,37 @@
   @author professional.andrefranceschini@proton.me
 -->
 <script setup lang="ts">
-import { PlusIcon } from '@heroicons/vue/24/outline'
+import { ref } from 'vue'
+import { PlusIcon, EyeIcon, EnvelopeIcon, PhoneIcon } from '@heroicons/vue/24/outline'
+import PageHeader from '@/components/domain/PageHeader.vue'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { toast } from 'vue-sonner'
 
 const mockLeads = [
   { id: '1', name: 'Lucas Mendes', email: 'lucas.mendes@email.com', phone: '(11) 99887-7654', origin: 'Website', status: 'Novo' },
@@ -11,60 +41,195 @@ const mockLeads = [
   { id: '4', name: 'Mariana Costa', email: 'mariana.costa@email.com', phone: '(11) 96554-4321', origin: 'Instagram', status: 'Novo' },
   { id: '5', name: 'Paulo Santos', email: 'paulo.santos@email.com', phone: '(21) 95443-3210', origin: 'Google Ads', status: 'Perdido' },
 ]
+
+const dialogOpen = ref(false)
+
+// Form data
+const formData = ref({
+  name: '',
+  email: '',
+  phone: '',
+  origin: '',
+  status: 'Novo',
+})
+
+function handleNewLead() {
+  dialogOpen.value = true
+}
+
+function handleSubmit() {
+  if (!formData.value.name || !formData.value.email) {
+    toast.error('Preencha os campos obrigatórios')
+    return
+  }
+
+  toast.success(`Lead ${formData.value.name} criado com sucesso!`)
+  dialogOpen.value = false
+
+  // Reset form
+  formData.value = {
+    name: '',
+    email: '',
+    phone: '',
+    origin: '',
+    status: 'Novo',
+  }
+}
+
+function handleLeadAction(leadName: string, action: string) {
+  toast.info(`${action}: ${leadName}`)
+}
+
+function getStatusVariant(status: string): 'default' | 'secondary' | 'destructive' {
+  switch (status) {
+    case 'Novo':
+      return 'default'
+    case 'Em Contato':
+      return 'secondary'
+    case 'Qualificado':
+      return 'default'
+    case 'Perdido':
+      return 'destructive'
+    default:
+      return 'secondary'
+  }
+}
 </script>
 
 <template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-base">Leads</h1>
-        <p class="text-sm text-gray-600 mt-1">Gerencie seus leads e oportunidades</p>
-      </div>
-      <button class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90">
-        <PlusIcon class="w-5 h-5" />
-        <span>Novo Lead</span>
-      </button>
+    <PageHeader
+      title="Leads"
+      description="Gerencie seus leads e oportunidades"
+      action-label="Novo Lead"
+      :action-icon="PlusIcon"
+      @action="handleNewLead"
+    />
+
+    <!-- Table -->
+    <div class="border rounded-lg">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nome</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Telefone</TableHead>
+            <TableHead>Origem</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead class="text-right">Ações</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="lead in mockLeads" :key="lead.id">
+            <TableCell class="font-medium">{{ lead.name }}</TableCell>
+            <TableCell>
+              <div class="flex items-center gap-2 text-sm text-muted-foreground">
+                <EnvelopeIcon class="h-3 w-3" />
+                <span>{{ lead.email }}</span>
+              </div>
+            </TableCell>
+            <TableCell>
+              <div class="flex items-center gap-2 text-sm text-muted-foreground">
+                <PhoneIcon class="h-3 w-3" />
+                <span>{{ lead.phone }}</span>
+              </div>
+            </TableCell>
+            <TableCell class="text-muted-foreground">{{ lead.origin }}</TableCell>
+            <TableCell>
+              <Badge :variant="getStatusVariant(lead.status)">
+                {{ lead.status }}
+              </Badge>
+            </TableCell>
+            <TableCell class="text-right">
+              <Button
+                variant="ghost"
+                size="sm"
+                @click="handleLeadAction(lead.name, 'Ver detalhes')"
+              >
+                <EyeIcon class="h-4 w-4 mr-2" />
+                Ver
+              </Button>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
 
-    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Telefone</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Origem</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            <tr v-for="lead in mockLeads" :key="lead.id" class="hover:bg-gray-50">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-base">{{ lead.name }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ lead.email }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ lead.phone }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ lead.origin }}</td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span
-                  :class="[
-                    'px-2.5 py-0.5 rounded-full text-xs font-medium',
-                    lead.status === 'Novo' ? 'bg-green-100 text-green-800' :
-                    lead.status === 'Em Contato' ? 'bg-blue-100 text-blue-800' :
-                    lead.status === 'Qualificado' ? 'bg-purple-100 text-purple-800' :
-                    'bg-red-100 text-red-800'
-                  ]"
-                >
-                  {{ lead.status }}
-                </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm">
-                <button class="text-primary hover:underline">Ver</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <!-- Dialog Novo Lead -->
+    <Dialog v-model:open="dialogOpen">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>Novo Lead</DialogTitle>
+          <DialogDescription>
+            Preencha as informações do novo lead. Clique em salvar quando terminar.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="grid gap-4 py-4">
+          <div class="grid gap-2">
+            <Label for="name">Nome Completo *</Label>
+            <Input
+              id="name"
+              v-model="formData.name"
+              placeholder="Lucas Mendes"
+            />
+          </div>
+
+          <div class="grid gap-2">
+            <Label for="email">E-mail *</Label>
+            <Input
+              id="email"
+              v-model="formData.email"
+              type="email"
+              placeholder="lucas@example.com"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="grid gap-2">
+              <Label for="phone">Telefone</Label>
+              <Input
+                id="phone"
+                v-model="formData.phone"
+                placeholder="(11) 99999-9999"
+              />
+            </div>
+
+            <div class="grid gap-2">
+              <Label for="origin">Origem</Label>
+              <Input
+                id="origin"
+                v-model="formData.origin"
+                placeholder="Website"
+              />
+            </div>
+          </div>
+
+          <div class="grid gap-2">
+            <Label for="status">Status</Label>
+            <Select v-model="formData.status">
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione o status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Novo">Novo</SelectItem>
+                <SelectItem value="Em Contato">Em Contato</SelectItem>
+                <SelectItem value="Qualificado">Qualificado</SelectItem>
+                <SelectItem value="Perdido">Perdido</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogOpen = false">
+            Cancelar
+          </Button>
+          <Button @click="handleSubmit">
+            Salvar Lead
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

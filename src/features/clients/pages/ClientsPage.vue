@@ -2,82 +2,258 @@
   @author professional.andrefranceschini@proton.me
 -->
 <script setup lang="ts">
+import { ref } from 'vue'
 import { mockClients } from '@/lib/mocks'
-import { PlusIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon, MagnifyingGlassIcon, EyeIcon, EnvelopeIcon, PhoneIcon, EllipsisVerticalIcon } from '@heroicons/vue/24/outline'
+import PageHeader from '@/components/domain/PageHeader.vue'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { toast } from 'vue-sonner'
+
+const searchQuery = ref('')
+const dialogOpen = ref(false)
+
+// Form data
+const formData = ref({
+  name: '',
+  email: '',
+  phone: '',
+  cpf: '',
+})
+
+function handleNewClient() {
+  dialogOpen.value = true
+}
+
+function handleSubmit() {
+  if (!formData.value.name || !formData.value.email) {
+    toast.error('Preencha os campos obrigatórios')
+    return
+  }
+
+  toast.success(`Cliente ${formData.value.name} criado com sucesso!`)
+  dialogOpen.value = false
+
+  // Reset form
+  formData.value = {
+    name: '',
+    email: '',
+    phone: '',
+    cpf: '',
+  }
+}
+
+function handleClientAction(clientName: string, action: string) {
+  toast.info(`${action}: ${clientName}`)
+}
+
+function getInitials(name: string) {
+  return name
+    .split(' ')
+    .map(n => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+}
 </script>
 
 <template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-base">Clientes</h1>
-        <p class="text-sm text-gray-600 mt-1">Gerencie sua base de clientes</p>
-      </div>
-      <button class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90">
-        <PlusIcon class="w-5 h-5" />
-        <span>Novo Cliente</span>
-      </button>
-    </div>
+    <PageHeader
+      title="Clientes"
+      description="Gerencie sua base de clientes"
+      action-label="Novo Cliente"
+      :action-icon="PlusIcon"
+      @action="handleNewClient"
+    />
 
-    <div class="bg-white rounded-lg border border-gray-200 p-4">
-      <div class="relative">
-        <MagnifyingGlassIcon class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-        <input
+    <!-- Search -->
+    <div class="flex items-center gap-3">
+      <div class="relative flex-1">
+        <MagnifyingGlassIcon class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Input
+          v-model="searchQuery"
           type="text"
           placeholder="Buscar por nome, CPF, email..."
-          class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+          class="pl-9"
         />
       </div>
+      <Button variant="outline">
+        Filtros
+      </Button>
     </div>
 
-    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Telefone</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">CPF</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tags</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            <tr v-for="client in mockClients" :key="client.id" class="hover:bg-gray-50">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-base">{{ client.name }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ client.email }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ client.phone }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ client.cpf }}</td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="flex gap-1 flex-wrap">
-                  <span
-                    v-for="tag in client.tags"
-                    :key="tag"
-                    class="px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded-full"
-                  >
-                    {{ tag }}
-                  </span>
+    <!-- Table -->
+    <div class="border rounded-lg">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Cliente</TableHead>
+            <TableHead>Contato</TableHead>
+            <TableHead>CPF</TableHead>
+            <TableHead>Tags</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead class="text-right">Ações</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="client in mockClients" :key="client.id">
+            <TableCell>
+              <div class="flex items-center gap-3">
+                <Avatar class="h-10 w-10">
+                  <AvatarImage :src="`https://ui-avatars.com/api/?name=${encodeURIComponent(client.name)}&background=4D40D8&color=fff`" :alt="client.name" />
+                  <AvatarFallback>{{ getInitials(client.name) }}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <p class="font-medium text-foreground">{{ client.name }}</p>
+                  <p class="text-sm text-muted-foreground">Cliente</p>
                 </div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span
-                  :class="[
-                    'px-2.5 py-0.5 rounded-full text-xs font-medium',
-                    client.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                  ]"
-                >
-                  {{ client.status === 'active' ? 'Ativo' : 'Inativo' }}
-                </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm">
-                <button class="text-primary hover:underline">Ver</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              </div>
+            </TableCell>
+            <TableCell>
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 text-sm">
+                  <EnvelopeIcon class="h-3 w-3 text-muted-foreground" />
+                  <span>{{ client.email }}</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm">
+                  <PhoneIcon class="h-3 w-3 text-muted-foreground" />
+                  <span>{{ client.phone }}</span>
+                </div>
+              </div>
+            </TableCell>
+            <TableCell>
+              <span class="text-sm font-mono">{{ client.cpf }}</span>
+            </TableCell>
+            <TableCell>
+              <div class="flex gap-1 flex-wrap">
+                <Badge v-for="tag in client.tags" :key="tag" variant="secondary">
+                  {{ tag }}
+                </Badge>
+              </div>
+            </TableCell>
+            <TableCell>
+              <Badge :variant="client.status === 'active' ? 'default' : 'secondary'">
+                {{ client.status === 'active' ? 'Ativo' : 'Inativo' }}
+              </Badge>
+            </TableCell>
+            <TableCell class="text-right">
+              <DropdownMenu>
+                <DropdownMenuTrigger as-child>
+                  <Button variant="ghost" size="icon">
+                    <EllipsisVerticalIcon class="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem @click="handleClientAction(client.name, 'Ver perfil')">
+                    <EyeIcon class="mr-2 h-4 w-4" />
+                    Ver Perfil
+                  </DropdownMenuItem>
+                  <DropdownMenuItem @click="handleClientAction(client.name, 'Enviar email')">
+                    <EnvelopeIcon class="mr-2 h-4 w-4" />
+                    Enviar E-mail
+                  </DropdownMenuItem>
+                  <DropdownMenuItem @click="handleClientAction(client.name, 'Ligar')">
+                    <PhoneIcon class="mr-2 h-4 w-4" />
+                    Ligar
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
+
+    <!-- Dialog Novo Cliente -->
+    <Dialog v-model:open="dialogOpen">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>Novo Cliente</DialogTitle>
+          <DialogDescription>
+            Preencha as informações do novo cliente. Clique em salvar quando terminar.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="grid gap-4 py-4">
+          <div class="grid gap-2">
+            <Label for="name">Nome Completo *</Label>
+            <Input
+              id="name"
+              v-model="formData.name"
+              placeholder="João Silva"
+            />
+          </div>
+
+          <div class="grid gap-2">
+            <Label for="email">E-mail *</Label>
+            <Input
+              id="email"
+              v-model="formData.email"
+              type="email"
+              placeholder="joao@example.com"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="grid gap-2">
+              <Label for="phone">Telefone</Label>
+              <Input
+                id="phone"
+                v-model="formData.phone"
+                placeholder="(11) 99999-9999"
+              />
+            </div>
+
+            <div class="grid gap-2">
+              <Label for="cpf">CPF</Label>
+              <Input
+                id="cpf"
+                v-model="formData.cpf"
+                placeholder="000.000.000-00"
+              />
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogOpen = false">
+            Cancelar
+          </Button>
+          <Button @click="handleSubmit">
+            Salvar Cliente
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

@@ -3,7 +3,13 @@
     "allow": [
       "Bash(dir:*)",
       "Bash(npm install:*)",
-      "Bash(del postcss.config.cjs)"
+      "Bash(del postcss.config.cjs)",
+      "Bash(nul)",
+      "Bash(git checkout:*)",
+      "Bash(npx shadcn-vue@latest init:*)",
+      "Bash(npx shadcn-vue@latest add button input label textarea select card badge dropdown-menu sheet dialog separator scroll-area switch avatar toast table tabs skeleton popover checkbox -y)",
+      "Bash(npx shadcn-vue@latest add:*)",
+      "Bash(npm run build:*)"
     ],
     "deny": [],
     "ask": []
