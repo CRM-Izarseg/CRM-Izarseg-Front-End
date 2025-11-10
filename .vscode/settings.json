@@ -1,0 +1,11 @@
+{
+  "git.enabled": true,
+  "git.path": "git",
+  "terminal.integrated.cwd": "${workspaceFolder}",
+  "workbench.colorCustomizations": {
+    "titleBar.activeBackground": "#4D40D8",
+    "titleBar.activeForeground": "#FFFFFF",
+    "statusBar.background": "#4D40D8",
+    "statusBar.foreground": "#FFFFFF"
+  }
+}

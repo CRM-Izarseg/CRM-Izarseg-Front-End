@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(npm install:*)",
+      "Bash(del postcss.config.cjs)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
