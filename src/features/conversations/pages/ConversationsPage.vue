@@ -4,74 +4,113 @@
 <script setup lang="ts">
 import { mockConversations } from '@/lib/mocks'
 import { ChatBubbleLeftRightIcon, PhoneIcon, EnvelopeIcon } from '@heroicons/vue/24/outline'
+import PageHeader from '@/components/domain/PageHeader.vue'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { toast } from 'vue-sonner'
+
+function handleConversationClick(clientName: string) {
+  toast.info(`Abrindo conversa com ${clientName}...`)
+}
+
+function getChannelColor(channel: string) {
+  switch (channel) {
+    case 'whatsapp':
+      return 'bg-success text-success-foreground'
+    case 'email':
+      return 'bg-info text-info-foreground'
+    default:
+      return 'bg-primary text-primary-foreground'
+  }
+}
+
+function getChannelIcon(channel: string) {
+  switch (channel) {
+    case 'whatsapp':
+      return ChatBubbleLeftRightIcon
+    case 'email':
+      return EnvelopeIcon
+    default:
+      return PhoneIcon
+  }
+}
+
+function getChannelLabel(channel: string) {
+  switch (channel) {
+    case 'whatsapp':
+      return 'WhatsApp'
+    case 'email':
+      return 'Email'
+    default:
+      return 'Telefone'
+  }
+}
+
+function getChannelBadgeVariant(channel: string): 'default' | 'secondary' | 'success' | 'info' {
+  switch (channel) {
+    case 'whatsapp':
+      return 'success'
+    case 'email':
+      return 'info'
+    default:
+      return 'default'
+  }
+}
 </script>
 
 <template>
   <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-bold text-base">Conversas</h1>
-      <p class="text-sm text-gray-600 mt-1">Centralize todas as conversas com seus clientes</p>
-    </div>
+    <PageHeader
+      title="Conversas"
+      description="Centralize todas as conversas com seus clientes"
+      :show-action="false"
+    />
 
-    <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-200">
-      <div
-        v-for="conversation in mockConversations"
-        :key="conversation.id"
-        class="p-4 hover:bg-gray-50 cursor-pointer transition-colors"
-      >
-        <div class="flex items-start gap-4">
-          <div
-            :class="[
-              'w-10 h-10 rounded-full flex items-center justify-center',
-              conversation.channel === 'whatsapp' ? 'bg-green-100' :
-              conversation.channel === 'email' ? 'bg-blue-100' :
-              'bg-purple-100'
-            ]"
-          >
-            <ChatBubbleLeftRightIcon
-              v-if="conversation.channel === 'whatsapp'"
-              :class="['w-5 h-5', 'text-green-600']"
-            />
-            <EnvelopeIcon
-              v-else-if="conversation.channel === 'email'"
-              :class="['w-5 h-5', 'text-blue-600']"
-            />
-            <PhoneIcon
-              v-else
-              :class="['w-5 h-5', 'text-purple-600']"
-            />
-          </div>
+    <!-- Lista de Conversas -->
+    <Card>
+      <CardContent class="p-0 divide-y divide-border">
+        <div
+          v-for="conversation in mockConversations"
+          :key="conversation.id"
+          class="p-4 hover:bg-accent cursor-pointer transition-colors"
+          @click="handleConversationClick(conversation.clientName)"
+        >
+          <div class="flex items-start gap-4">
+            <!-- Avatar com ícone do canal -->
+            <Avatar>
+              <AvatarFallback :class="getChannelColor(conversation.channel)">
+                <component :is="getChannelIcon(conversation.channel)" class="w-5 h-5" />
+              </AvatarFallback>
+            </Avatar>
 
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between mb-1">
-              <h3 class="font-semibold text-base">{{ conversation.clientName }}</h3>
-              <span class="text-xs text-gray-500">{{ conversation.lastMessageDate }}</span>
-            </div>
+            <!-- Conteúdo -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-semibold text-foreground">{{ conversation.clientName }}</h3>
+                <span class="text-xs text-muted-foreground">{{ conversation.lastMessageDate }}</span>
+              </div>
 
-            <p class="text-sm text-gray-600 truncate">{{ conversation.lastMessage }}</p>
+              <p class="text-sm text-muted-foreground truncate">{{ conversation.lastMessage }}</p>
 
-            <div class="flex items-center gap-2 mt-2">
-              <span
-                :class="[
-                  'text-xs px-2 py-0.5 rounded-full',
-                  conversation.channel === 'whatsapp' ? 'bg-green-100 text-green-800' :
-                  conversation.channel === 'email' ? 'bg-blue-100 text-blue-800' :
-                  'bg-purple-100 text-purple-800'
-                ]"
-              >
-                {{ conversation.channel === 'whatsapp' ? 'WhatsApp' : conversation.channel === 'email' ? 'Email' : 'Telefone' }}
-              </span>
+              <!-- Tags -->
+              <div class="flex items-center gap-2 mt-2">
+                <Badge :variant="getChannelBadgeVariant(conversation.channel)" class="text-xs">
+                  {{ getChannelLabel(conversation.channel) }}
+                </Badge>
 
-              <span
-                v-if="conversation.unread > 0"
-                class="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full font-semibold"
-              >
-                {{ conversation.unread }} não lida{{ conversation.unread > 1 ? 's' : '' }}
-              </span>
+                <Badge
+                  v-if="conversation.unread > 0"
+                  variant="destructive"
+                  class="text-xs"
+                >
+                  {{ conversation.unread }} não lida{{ conversation.unread > 1 ? 's' : '' }}
+                </Badge>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   </div>
 </template>

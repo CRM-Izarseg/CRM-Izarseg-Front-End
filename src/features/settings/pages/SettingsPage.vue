@@ -3,99 +3,165 @@
 -->
 <script setup lang="ts">
 import { ref } from 'vue'
+import { BellIcon, MoonIcon, EnvelopeIcon } from '@heroicons/vue/24/outline'
+import PageHeader from '@/components/domain/PageHeader.vue'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useTheme } from '@/composables/useTheme'
+import { toast } from 'vue-sonner'
 
-const activeTab = ref('users')
+const { isDark, toggleTheme } = useTheme()
 
-const tabs = [
-  { id: 'users', label: 'Usuários' },
-  { id: 'teams', label: 'Equipes' },
-  { id: 'templates', label: 'Modelos de Mensagem' },
-  { id: 'general', label: 'Configurações Gerais' },
-]
+const emailNotifications = ref(true)
+const pushNotifications = ref(true)
+
+function handleThemeToggle() {
+  toggleTheme()
+  toast.success(`Tema ${isDark.value ? 'escuro' : 'claro'} ativado`)
+}
+
+function handleNotificationToggle(type: string, value: boolean) {
+  toast.info(`Notificações ${type} ${value ? 'ativadas' : 'desativadas'}`)
+}
 </script>
 
 <template>
   <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-bold text-base">Configurações</h1>
-      <p class="text-sm text-gray-600 mt-1">Gerencie as configurações do sistema</p>
-    </div>
+    <PageHeader
+      title="Configurações"
+      description="Gerencie as configurações do sistema"
+      :show-action="false"
+    />
 
-    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div class="border-b border-gray-200">
-        <nav class="flex -mb-px">
-          <button
-            v-for="tab in tabs"
-            :key="tab.id"
-            @click="activeTab = tab.id"
-            :class="[
-              'px-6 py-3 text-sm font-medium border-b-2 transition-colors',
-              activeTab === tab.id
-                ? 'border-primary text-primary'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
-            ]"
-          >
-            {{ tab.label }}
-          </button>
-        </nav>
-      </div>
+    <Tabs default-value="users" class="w-full">
+      <TabsList class="grid w-full grid-cols-4">
+        <TabsTrigger value="users">Usuários</TabsTrigger>
+        <TabsTrigger value="teams">Equipes</TabsTrigger>
+        <TabsTrigger value="templates">Modelos</TabsTrigger>
+        <TabsTrigger value="general">Geral</TabsTrigger>
+      </TabsList>
 
-      <div class="p-6">
-        <div v-if="activeTab === 'users'" class="space-y-4">
-          <h2 class="text-lg font-semibold text-base">Gerenciamento de Usuários</h2>
-          <p class="text-sm text-gray-600">Configure permissões e acesso dos usuários ao sistema.</p>
-          <div class="bg-gray-50 p-4 rounded-lg">
-            <p class="text-sm text-gray-600">Funcionalidade em desenvolvimento...</p>
-          </div>
-        </div>
+      <TabsContent value="users" class="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Gerenciamento de Usuários</CardTitle>
+            <CardDescription>
+              Configure permissões e acesso dos usuários ao sistema.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div class="bg-muted p-4 rounded-lg">
+              <p class="text-sm text-muted-foreground">Funcionalidade em desenvolvimento...</p>
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
 
-        <div v-if="activeTab === 'teams'" class="space-y-4">
-          <h2 class="text-lg font-semibold text-base">Equipes</h2>
-          <p class="text-sm text-gray-600">Organize usuários em equipes e defina hierarquias.</p>
-          <div class="bg-gray-50 p-4 rounded-lg">
-            <p class="text-sm text-gray-600">Funcionalidade em desenvolvimento...</p>
-          </div>
-        </div>
+      <TabsContent value="teams" class="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Equipes</CardTitle>
+            <CardDescription>
+              Organize usuários em equipes e defina hierarquias.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div class="bg-muted p-4 rounded-lg">
+              <p class="text-sm text-muted-foreground">Funcionalidade em desenvolvimento...</p>
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
 
-        <div v-if="activeTab === 'templates'" class="space-y-4">
-          <h2 class="text-lg font-semibold text-base">Modelos de Mensagem</h2>
-          <p class="text-sm text-gray-600">Crie e edite templates para comunicação com clientes.</p>
-          <div class="bg-gray-50 p-4 rounded-lg">
-            <p class="text-sm text-gray-600">Funcionalidade em desenvolvimento...</p>
-          </div>
-        </div>
+      <TabsContent value="templates" class="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Modelos de Mensagem</CardTitle>
+            <CardDescription>
+              Crie e edite templates para comunicação com clientes.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div class="bg-muted p-4 rounded-lg">
+              <p class="text-sm text-muted-foreground">Funcionalidade em desenvolvimento...</p>
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
 
-        <div v-if="activeTab === 'general'" class="space-y-4">
-          <h2 class="text-lg font-semibold text-base">Configurações Gerais</h2>
-          <p class="text-sm text-gray-600">Ajustes gerais do sistema e preferências.</p>
-
-          <div class="space-y-4">
-            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-              <div>
-                <p class="font-medium text-base">Notificações por Email</p>
-                <p class="text-sm text-gray-600">Receba alertas importantes por email</p>
+      <TabsContent value="general" class="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Configurações Gerais</CardTitle>
+            <CardDescription>
+              Ajustes gerais do sistema e preferências.
+            </CardDescription>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <!-- Notificações por Email -->
+            <div class="flex items-center justify-between p-4 bg-muted rounded-lg">
+              <div class="flex items-start gap-3 flex-1">
+                <EnvelopeIcon class="h-5 w-5 text-muted-foreground mt-0.5" />
+                <div>
+                  <Label for="email-notifications" class="font-medium cursor-pointer">
+                    Notificações por Email
+                  </Label>
+                  <p class="text-sm text-muted-foreground">
+                    Receba alertas importantes por email
+                  </p>
+                </div>
               </div>
-              <input type="checkbox" class="w-5 h-5 text-primary" checked />
+              <Switch
+                id="email-notifications"
+                v-model:checked="emailNotifications"
+                @update:checked="handleNotificationToggle('por email', $event)"
+              />
             </div>
 
-            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-              <div>
-                <p class="font-medium text-base">Notificações Push</p>
-                <p class="text-sm text-gray-600">Receba notificações em tempo real</p>
+            <!-- Notificações Push -->
+            <div class="flex items-center justify-between p-4 bg-muted rounded-lg">
+              <div class="flex items-start gap-3 flex-1">
+                <BellIcon class="h-5 w-5 text-muted-foreground mt-0.5" />
+                <div>
+                  <Label for="push-notifications" class="font-medium cursor-pointer">
+                    Notificações Push
+                  </Label>
+                  <p class="text-sm text-muted-foreground">
+                    Receba notificações em tempo real
+                  </p>
+                </div>
               </div>
-              <input type="checkbox" class="w-5 h-5 text-primary" checked />
+              <Switch
+                id="push-notifications"
+                v-model:checked="pushNotifications"
+                @update:checked="handleNotificationToggle('push', $event)"
+              />
             </div>
 
-            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-              <div>
-                <p class="font-medium text-base">Modo Escuro</p>
-                <p class="text-sm text-gray-600">Ativar tema escuro na interface</p>
+            <!-- Modo Escuro -->
+            <div class="flex items-center justify-between p-4 bg-muted rounded-lg">
+              <div class="flex items-start gap-3 flex-1">
+                <MoonIcon class="h-5 w-5 text-muted-foreground mt-0.5" />
+                <div>
+                  <Label for="dark-mode" class="font-medium cursor-pointer">
+                    Modo Escuro
+                  </Label>
+                  <p class="text-sm text-muted-foreground">
+                    Ativar tema escuro na interface
+                  </p>
+                </div>
               </div>
-              <input type="checkbox" class="w-5 h-5 text-primary" />
+              <Switch
+                id="dark-mode"
+                :checked="isDark"
+                @update:checked="handleThemeToggle"
+              />
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
+    </Tabs>
   </div>
 </template>

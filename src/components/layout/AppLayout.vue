@@ -9,12 +9,12 @@ import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-background">
     <AppHeader />
     <AppSidebar />
 
-    <main class="pt-16 lg:pl-64 pb-16 lg:pb-0">
-      <div class="p-4 lg:p-6">
+    <main class="pt-16 lg:pl-64 pb-16 lg:pb-0 min-h-screen">
+      <div class="container mx-auto p-4 lg:p-6 max-w-[1600px]">
         <RouterView />
       </div>
     </main>

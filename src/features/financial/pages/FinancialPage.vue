@@ -2,9 +2,20 @@
   @author professional.andrefranceschini@proton.me
 -->
 <script setup lang="ts">
-import { mockCommissions } from '@/lib/mocks'
 import { computed } from 'vue'
-import StatusBadge from '@/components/shared/StatusBadge.vue'
+import { mockCommissions } from '@/lib/mocks'
+import { CurrencyDollarIcon, BanknotesIcon, CalendarIcon, DocumentTextIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/outline'
+import PageHeader from '@/components/domain/PageHeader.vue'
+import KpiCard from '@/components/domain/KpiCard.vue'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
 const totalCommissions = computed(() => {
   return mockCommissions.reduce((sum, commission) => sum + commission.value, 0)
@@ -21,87 +32,124 @@ const totalPending = computed(() => {
 const totalOverdue = computed(() => {
   return mockCommissions.filter(c => c.status === 'overdue').reduce((sum, c) => sum + c.value, 0)
 })
+
+function getStatusVariant(status: string): 'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'info' {
+  switch (status) {
+    case 'paid':
+      return 'success'
+    case 'pending':
+      return 'warning'
+    case 'overdue':
+      return 'destructive'
+    default:
+      return 'secondary'
+  }
+}
+
+function getStatusLabel(status: string): string {
+  switch (status) {
+    case 'paid':
+      return 'Pago'
+    case 'pending':
+      return 'Pendente'
+    case 'overdue':
+      return 'Vencido'
+    default:
+      return status
+  }
+}
 </script>
 
 <template>
   <div class="space-y-6">
-    <div>
-      <h1 class="text-2xl font-bold text-base">Financeiro</h1>
-      <p class="text-sm text-gray-600 mt-1">Gerencie comissões e recebimentos</p>
-    </div>
+    <PageHeader
+      title="Financeiro"
+      description="Gerencie comissões e recebimentos"
+      :show-action="false"
+    />
 
+    <!-- KPIs Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-lg border border-gray-200 p-5">
-        <p class="text-sm text-gray-600">Total de Comissões</p>
-        <p class="text-2xl font-bold text-base mt-2">
-          {{ totalCommissions.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}
-        </p>
-      </div>
+      <KpiCard
+        title="Total de Comissões"
+        :value="totalCommissions.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })"
+        :icon="BanknotesIcon"
+        variant="default"
+      />
 
-      <div class="bg-white rounded-lg border border-gray-200 p-5">
-        <p class="text-sm text-gray-600">Recebido</p>
-        <p class="text-2xl font-bold text-green-600 mt-2">
-          {{ totalPaid.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}
-        </p>
-      </div>
+      <KpiCard
+        title="Recebido"
+        :value="totalPaid.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })"
+        :icon="CurrencyDollarIcon"
+        variant="success"
+        trend="up"
+        trend-value="+15%"
+        description="vs. mês anterior"
+      />
 
-      <div class="bg-white rounded-lg border border-gray-200 p-5">
-        <p class="text-sm text-gray-600">A Receber</p>
-        <p class="text-2xl font-bold text-yellow-600 mt-2">
-          {{ totalPending.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}
-        </p>
-      </div>
+      <KpiCard
+        title="A Receber"
+        :value="totalPending.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })"
+        :icon="CalendarIcon"
+        variant="warning"
+      />
 
-      <div class="bg-white rounded-lg border border-gray-200 p-5">
-        <p class="text-sm text-gray-600">Vencido</p>
-        <p class="text-2xl font-bold text-red-600 mt-2">
-          {{ totalOverdue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}
-        </p>
-      </div>
+      <KpiCard
+        title="Vencido"
+        :value="totalOverdue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })"
+        :icon="ExclamationTriangleIcon"
+        variant="destructive"
+        trend="down"
+        trend-value="Atenção"
+        description="Cobrança necessária"
+      />
     </div>
 
-    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Apólice</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cliente</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Seguradora</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Valor</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Vencimento</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            <tr v-for="commission in mockCommissions" :key="commission.id" class="hover:bg-gray-50">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-600">{{ commission.policyNumber }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-base">{{ commission.clientName }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ commission.insurer }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-primary">
-                {{ commission.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <StatusBadge
-                  :status="
-                    commission.status === 'paid' ? 'Pago' :
-                    commission.status === 'pending' ? 'Pendente' :
-                    'Vencido'
-                  "
-                  :variant="
-                    commission.status === 'paid' ? 'success' :
-                    commission.status === 'pending' ? 'warning' :
-                    'danger'
-                  "
-                />
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                {{ new Date(commission.dueDate).toLocaleDateString('pt-BR') }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <!-- Table -->
+    <div class="border rounded-lg">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Apólice</TableHead>
+            <TableHead>Cliente</TableHead>
+            <TableHead>Seguradora</TableHead>
+            <TableHead>Valor</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Vencimento</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="commission in mockCommissions" :key="commission.id">
+            <TableCell>
+              <div class="flex items-center gap-2 text-sm text-muted-foreground">
+                <DocumentTextIcon class="h-3 w-3" />
+                <span class="font-mono">{{ commission.policyNumber }}</span>
+              </div>
+            </TableCell>
+            <TableCell class="font-medium">{{ commission.clientName }}</TableCell>
+            <TableCell class="text-muted-foreground">{{ commission.insurer }}</TableCell>
+            <TableCell>
+              <div class="flex items-center gap-2 font-semibold">
+                <CurrencyDollarIcon class="h-4 w-4 text-primary" />
+                <span class="text-primary">
+                  {{ commission.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}
+                </span>
+              </div>
+            </TableCell>
+            <TableCell>
+              <Badge :variant="getStatusVariant(commission.status)">
+                {{ getStatusLabel(commission.status) }}
+              </Badge>
+            </TableCell>
+            <TableCell>
+              <div class="flex items-center gap-2 text-sm text-muted-foreground">
+                <CalendarIcon class="h-3 w-3" />
+                <span>{{ new Date(commission.dueDate).toLocaleDateString('pt-BR') }}</span>
+              </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
   </div>
 </template>
