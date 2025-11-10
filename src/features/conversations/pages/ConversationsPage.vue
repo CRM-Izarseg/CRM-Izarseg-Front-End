@@ -14,14 +14,14 @@ function handleConversationClick(clientName: string) {
   toast.info(`Abrindo conversa com ${clientName}...`)
 }
 
-function getChannelColor(channel: string) {
+function getAvatarClasses(channel: string) {
   switch (channel) {
     case 'whatsapp':
-      return 'bg-success text-success-foreground'
+      return 'bg-success/10 text-success border-2 border-success/20'
     case 'email':
-      return 'bg-info text-info-foreground'
+      return 'bg-info/10 text-info border-2 border-info/20'
     default:
-      return 'bg-primary text-primary-foreground'
+      return 'bg-primary/10 text-primary border-2 border-primary/20'
   }
 }
 
@@ -78,9 +78,9 @@ function getChannelBadgeVariant(channel: string): 'default' | 'secondary' | 'suc
         >
           <div class="flex items-start gap-4">
             <!-- Avatar com ícone do canal -->
-            <Avatar>
-              <AvatarFallback :class="getChannelColor(conversation.channel)">
-                <component :is="getChannelIcon(conversation.channel)" class="w-5 h-5" />
+            <Avatar class="w-12 h-12">
+              <AvatarFallback :class="getAvatarClasses(conversation.channel)">
+                <component :is="getChannelIcon(conversation.channel)" class="w-6 h-6" />
               </AvatarFallback>
             </Avatar>
 
